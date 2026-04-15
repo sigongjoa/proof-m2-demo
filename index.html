@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중2 수학 증명 학습 데모</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"Segoe UI",sans-serif;margin:0;background:#f3f4f6;color:#111;min-height:100vh}
+  .app{max-width:440px;margin:0 auto;background:#fff;min-height:100vh;box-shadow:0 4px 20px rgba(0,0,0,.08);position:relative;overflow:hidden}
+  .topbar{background:#1e40af;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
+  .topbar .back{background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;font-weight:700}
+  .topbar h1{margin:0;font-size:15px;font-weight:600;flex:1}
+  .phase-badge{background:rgba(255,255,255,.25);padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600}
+  .progress-bar{height:4px;background:#e5e7eb;position:relative}
+  .progress-bar>div{height:100%;background:#fbbf24;transition:width .4s}
+
+  /* 공통 */
+  .screen{display:none;padding:14px 18px 100px;animation:fadeIn .25s}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{margin:0 0 4px;font-size:17px}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:12px}
+  .btn{padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+  .btn-primary{background:#1e40af;color:#fff}
+  .btn-success{background:#16a34a;color:#fff}
+  .btn-secondary{background:#e5e7eb;color:#374151}
+  .btn-outline{background:#fff;color:#1e40af;border:1.5px solid #1e40af}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .footer-bar{position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;padding:12px 18px;background:#fff;border-top:1px solid #e5e7eb;display:flex;gap:8px;z-index:20}
+
+  /* 홈 */
+  .home-hero{padding:20px;background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;border-radius:14px;margin-bottom:14px}
+  .home-hero h3{margin:0;font-size:13px;opacity:.9;font-weight:500}
+  .home-hero .big{font-size:28px;font-weight:700;margin-top:4px}
+  .home-hero .small{font-size:12px;opacity:.85;margin-top:4px}
+  .proof-list-title{font-size:13px;font-weight:600;margin:12px 0 8px;color:#374151}
+  .proof-item{padding:14px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+  .proof-item:hover{border-color:#1e40af;box-shadow:0 2px 8px rgba(30,64,175,.12)}
+  .proof-item.done{background:#f0fdf4;border-color:#16a34a}
+  .proof-item .title{font-weight:700;font-size:14px;margin-bottom:4px}
+  .proof-item .meta{font-size:11px;color:#6b7280;display:flex;gap:10px}
+  .proof-item .meta .box-badge{background:#eff6ff;color:#1e40af;padding:1px 7px;border-radius:4px;font-weight:600}
+  .proof-item.done .box-badge{background:#d1fae5;color:#16a34a}
+
+  /* GIVEN/THEOREM */
+  .given{padding:10px 14px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:6px;font-size:13px;line-height:1.55;margin-bottom:8px}
+  .given .tag{display:inline-block;background:#16a34a;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px}
+  .theorem{padding:10px 14px;background:#eff6ff;border-left:3px solid #2563eb;border-radius:6px;font-size:14px;margin-bottom:12px}
+  .theorem .tag{display:inline-block;background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px}
+
+  /* 도형 */
+  .figure-box{background:#fafafa;border:1px solid #e5e7eb;border-radius:10px;padding:10px;text-align:center;margin-bottom:12px;position:relative}
+  .figure-caption{text-align:center;color:#6b7280;font-size:11px;margin-top:4px}
+
+  /* Phase 1 카드 (탭 방식) */
+  .hint-box{padding:10px 12px;background:#fef3c7;border-left:3px solid #f59e0b;border-radius:6px;font-size:12px;color:#92400e;margin-bottom:10px}
+  .p1-row{display:flex;align-items:stretch;gap:6px;margin-bottom:8px}
+  .card{flex:1;padding:12px 12px 12px 40px;background:#fff;border:1.5px solid #d1d5db;border-radius:10px;font-size:13.5px;line-height:1.5;position:relative;user-select:none;transition:all .15s;cursor:pointer}
+  .card.selected{border-color:#f59e0b;background:#fffbeb;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+  .card .num{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:24px;height:24px;background:#1e40af;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .card.correct{border-color:#16a34a;background:#f0fdf4}
+  .card.correct .num{background:#16a34a}
+  .card.wrong{border-color:#dc2626;background:#fef2f2}
+  .card.wrong .num{background:#dc2626}
+  .p1-arrows{display:flex;flex-direction:column;gap:4px}
+  .p1-arrows button{width:36px;flex:1;border:1.5px solid #d1d5db;background:#f9fafb;border-radius:8px;font-size:14px;font-weight:700;color:#1e40af;cursor:pointer;padding:0}
+  .p1-arrows button:active{background:#1e40af;color:#fff}
+  .p1-arrows button:disabled{opacity:.3;cursor:not-allowed}
+
+  /* Phase 2 객관식 */
+  .fill-box{padding:14px;background:#fafafa;border-radius:10px;line-height:2.2;font-size:13.5px;margin-bottom:10px}
+  .blank{display:inline-block;min-width:72px;padding:4px 10px;border:1.5px dashed #1e40af;border-radius:6px;font-size:13px;text-align:center;font-family:inherit;cursor:pointer;background:#fff;color:#9ca3af;font-weight:600}
+  .blank.active{border-style:solid;background:#fef3c7;border-color:#f59e0b;color:#92400e;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+  .blank.filled{border-style:solid;background:#dbeafe;color:#1e40af}
+  .blank.correct{background:#d1fae5;border-color:#16a34a;border-style:solid;color:#065f46}
+  .blank.wrong{background:#fee2e2;border-color:#dc2626;border-style:solid;color:#991b1b}
+  .choice-title{font-size:12px;font-weight:600;color:#374151;margin:10px 0 6px}
+  .choice-grid{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:10px}
+  .choice{padding:8px 14px;background:#f3f4f6;border:1.5px solid #d1d5db;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+  .choice:active{transform:scale(.96)}
+  .choice:hover{background:#eff6ff;border-color:#1e40af;color:#1e40af}
+  .choice.used{opacity:.35;pointer-events:none;background:#e5e7eb}
+
+  /* Phase 3 textarea */
+  .prompt-box{padding:12px 14px;background:#f9fafb;border-radius:8px;font-size:13px;margin-bottom:10px;line-height:1.6}
+  .proof-ta{width:100%;min-height:180px;padding:12px;border:1.5px solid #d1d5db;border-radius:10px;font-size:13px;font-family:inherit;resize:vertical}
+  .proof-ta:focus{outline:none;border-color:#1e40af}
+
+  /* 결과 히어로 */
+  .hero{padding:24px 18px 10px;text-align:center;border-radius:14px;margin-bottom:12px}
+  .hero.pass{background:linear-gradient(180deg,#d1fae5,#fff)}
+  .hero.partial{background:linear-gradient(180deg,#fef3c7,#fff)}
+  .hero.fail{background:linear-gradient(180deg,#fee2e2,#fff)}
+  .hero.pending{background:linear-gradient(180deg,#dbeafe,#fff)}
+  .hero .icon{font-size:52px;margin-bottom:4px}
+  .hero h2{font-size:22px;margin:4px 0}
+  .hero .msg{font-size:13px;color:#6b7280}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px;padding:12px;background:#f9fafb;border-radius:10px}
+  .stats>div{text-align:center}
+  .stats .label{font-size:10px;color:#6b7280;margin-bottom:2px}
+  .stats .value{font-size:15px;font-weight:700}
+
+  /* SRS */
+  .srs{background:#fff;border:2px solid #1e40af;border-radius:10px;padding:14px;margin-bottom:12px;text-align:center}
+  .srs .label{font-size:12px;color:#6b7280;margin-bottom:6px}
+  .srs .boxes{display:flex;justify-content:space-between;gap:4px}
+  .srs .b{flex:1;height:40px;border-radius:6px;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9ca3af;transition:all .4s}
+  .srs .b.reached{background:#c7d2fe;color:#1e40af}
+  .srs .b.cur{background:#1e40af;color:#fff;transform:scale(1.08);box-shadow:0 3px 10px rgba(30,64,175,.35)}
+  .box-gain{background:linear-gradient(135deg,#fef3c7,#fde68a);padding:12px 14px;margin-bottom:12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px}
+  .box-gain .emoji{font-size:28px}
+
+  .teacher-note{background:#f0fdf4;border-left:3px solid #16a34a;padding:10px 12px;border-radius:6px;font-size:12px;margin-bottom:10px}
+  .review-banner{background:#eff6ff;border:1px solid #bfdbfe;padding:10px 12px;border-radius:8px;font-size:12px;color:#1e3a8a;margin-bottom:10px}
+
+  /* 토스트 */
+  .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#111;color:#fff;border-radius:20px;font-size:13px;z-index:100;animation:toastIn .3s}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* phase dots */
+  .phase-dots{display:flex;justify-content:center;gap:6px;padding:10px 0 0}
+  .phase-dots .dot{width:8px;height:8px;border-radius:50%;background:#d1d5db;transition:all .3s}
+  .phase-dots .dot.active{background:#1e40af;width:24px;border-radius:4px}
+  .phase-dots .dot.done{background:#16a34a}
+
+  /* Modal */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:20px;max-width:380px;width:100%}
+  .modal h3{margin:0 0 8px}
+  .modal p{font-size:13px;color:#374151;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 상단바 -->
+  <div class="topbar">
+    <button class="back" id="backBtn" onclick="goHome()">←</button>
+    <h1 id="topTitle">증명 학습</h1>
+    <span class="phase-badge" id="phaseBadge">홈</span>
+  </div>
+  <div class="progress-bar"><div id="progressFill" style="width:0%"></div></div>
+
+  <!-- 홈 -->
+  <div id="screenHome" class="screen active">
+    <div class="home-hero">
+      <h3>죠르노 조바나</h3>
+      <div class="big" id="homeProgress">0 / 30 증명</div>
+      <div class="small">중2 수학 전체 · 수와식 · 부등식 · 일차함수 · 삼각형 · 사각형 · 닮음 · 확률</div>
+    </div>
+    <div class="proof-list-title">📚 배정된 증명</div>
+    <div id="proofList"></div>
+  </div>
+
+  <!-- Phase 1: 순서 맞추기 -->
+  <div id="screenPhase1" class="screen">
+    <h2>🔵 Phase 1 — 순서 맞추기</h2>
+    <div class="sub">▲▼ 버튼 또는 두 카드를 차례로 탭해서 순서를 바꾸세요</div>
+    <div class="given"><span class="tag">GIVEN</span><span id="given1"></span></div>
+    <div class="theorem"><span class="tag">THEOREM</span><span id="theorem1"></span></div>
+    <div class="figure-box" id="figureBox"></div>
+    <div class="figure-caption">같은 색 호 = 엇각(같은 각)</div>
+    <div class="hint-box">💡 <b>두 카드를 차례로 탭</b>하면 위치가 바뀝니다. 또는 오른쪽 <b>▲▼</b> 버튼으로 한 칸씩 이동!</div>
+    <div id="phase1Cards"></div>
+    <div class="phase-dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+  </div>
+
+  <!-- Phase 1 결과 -->
+  <div id="screenPhase1Result" class="screen">
+    <div class="hero" id="p1Hero">
+      <div class="icon" id="p1Icon">🎉</div>
+      <h2 id="p1Title">정답입니다!</h2>
+      <div class="msg" id="p1Msg">Phase 1 통과</div>
+    </div>
+    <div class="stats">
+      <div><div class="label">맞은 카드</div><div class="value" id="p1Correct">4/4</div></div>
+      <div><div class="label">시간</div><div class="value" id="p1Time">0초</div></div>
+      <div><div class="label">시도</div><div class="value" id="p1Tries">1회</div></div>
+    </div>
+    <div id="p1Feedback"></div>
+  </div>
+
+  <!-- Phase 2: 빈칸 -->
+  <div id="screenPhase2" class="screen">
+    <h2>🟢 Phase 2 — 빈칸 채우기</h2>
+    <div class="sub">증명 흐름을 따라 빈칸을 채우세요</div>
+    <div class="figure-box" id="figureBox2"></div>
+    <div class="fill-box" id="fillBox"></div>
+    <div id="p2Choices"></div>
+    <div class="phase-dots"><div class="dot done"></div><div class="dot active"></div><div class="dot"></div></div>
+  </div>
+
+  <!-- Phase 2 결과 -->
+  <div id="screenPhase2Result" class="screen">
+    <div class="hero" id="p2Hero">
+      <div class="icon" id="p2Icon">👍</div>
+      <h2 id="p2Title">부분 정답</h2>
+      <div class="msg" id="p2Msg"></div>
+    </div>
+    <div class="fill-box" id="p2Review"></div>
+    <div class="hint-box" id="p2Hint"></div>
+  </div>
+
+  <!-- Phase 3: 백지증명 -->
+  <div id="screenPhase3" class="screen">
+    <h2>🔴 Phase 3 — 백지 증명</h2>
+    <div class="sub">스스로 증명을 완성해보세요</div>
+    <div class="prompt-box" id="phase3Prompt"></div>
+    <textarea class="proof-ta" id="proofText" placeholder="여기에 풀이를 써주세요..."></textarea>
+    <button class="btn btn-outline" style="margin-top:8px" onclick="showHint()">🔍 도형 힌트 보기 (1회)</button>
+    <div id="phase3FigureHint" style="display:none;margin-top:10px"></div>
+    <div class="phase-dots"><div class="dot done"></div><div class="dot done"></div><div class="dot active"></div></div>
+  </div>
+
+  <!-- Phase 3 검토 대기 -->
+  <div id="screenReview" class="screen">
+    <div class="hero pending"><div class="icon">📝</div><h2>제출 완료!</h2><div class="msg">선생님이 곧 확인할 거예요</div></div>
+    <div class="review-banner">✍️ Phase 3는 자동채점이 어려워서 <b>담당 선생님(서재용)</b>이 직접 피드백을 드려요. (목업: 3초 후 자동 승인)</div>
+    <div style="font-size:12px;color:#6b7280;margin-bottom:6px">제출한 풀이:</div>
+    <div style="padding:10px;background:#fafafa;border-radius:8px;font-size:12px;line-height:1.6" id="submittedText"></div>
+    <div style="text-align:center;padding:20px">
+      <div style="display:inline-block;width:40px;height:40px;border:3px solid #1e40af;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite"></div>
+    </div>
+  </div>
+
+  <!-- 승인 완료 + SRS -->
+  <div id="screenApproved" class="screen">
+    <div class="hero pass"><div class="icon">✨</div><h2>승인됐어요!</h2><div class="msg">서재용 선생님 피드백</div></div>
+    <div class="teacher-note"><b>선생님 코멘트:</b><br>"보조선 긋는 이유까지 적으면 더 좋았어요. 엇각 사용 정확합니다 👍"</div>
+    <div class="box-gain">
+      <div class="emoji">📦</div>
+      <div>
+        <div style="font-weight:700">박스 <span id="boxBefore">1</span> → 박스 <span id="boxAfter">2</span> 승급!</div>
+        <div style="font-size:11px;color:#6b7280">다음 복습: <span id="nextReview">3일</span> 후</div>
+      </div>
+    </div>
+    <div class="srs">
+      <div class="label">SRS 박스 (간격 반복)</div>
+      <div class="boxes" id="srsBoxes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 푸터 버튼 (동적) -->
+<div class="footer-bar" id="footer"></div>
+
+<!-- 토스트 -->
+<div id="toast" style="display:none" class="toast"></div>
+
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+<script>
+// ── 데이터 (중2 증명 30개) ──
+const PROOFS = [
+  // ── I. 수와 식 (7) ──
+  { id:'m2_finite_dec', title:'유한소수의 조건', unit:'수와식', difficulty:2, box:1, done:false,
+    given:'유한소수: 분모를 10ⁿ으로 만들 수 있는 분수',
+    theorem:'기약분수가 <b>유한소수 ⇔ 분모의 소인수가 2 또는 5뿐</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'유한소수면 분모는 10ⁿ = 2ⁿ·5ⁿ.', answer_pos:1 },
+      { key:'B', text:'기약분수의 분모 소인수는 10의 약수: 2,5뿐.', answer_pos:2 },
+      { key:'C', text:'역으로 분모 소인수가 2,5뿐이면 10ⁿ으로 변환 가능. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 유한소수 ⇒ 분모는 {1}ⁿ.<br>② 10=2·{2}이므로 소인수 2,5만.<br>③ 역도 성립 ⇒ {3}.',
+    p2_answers:{'1':['10'],'2':['5'],'3':['유한소수']},
+    p2_choices:['2','5','10','100','유한소수','순환소수'],
+    p3_prompt:'3/40이 유한소수임을 분모의 소인수로 설명하시오.' },
+
+  { id:'m2_repeat_dec', title:'순환소수 → 분수 변환', unit:'수와식', difficulty:2, box:1, done:false,
+    given:'순환소수는 무한히 같은 패턴을 반복',
+    theorem:'모든 <b>순환소수는 분수(유리수)</b>로 표현 가능',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'x = 0.333... 으로 놓는다.', answer_pos:1 },
+      { key:'B', text:'10x = 3.333...', answer_pos:2 },
+      { key:'C', text:'10x − x = 3 ⇒ 9x = 3.', answer_pos:3 },
+      { key:'D', text:'x = 3/9 = 1/3. ✅', answer_pos:4 },
+    ], p1_answer:['A','B','C','D'],
+    p2_template:'① x={1}로 둠.<br>② {2}x = 3.333...<br>③ 빼면 {3}x=3.<br>④ x=1/3.',
+    p2_answers:{'1':['0.333...','0.3'],'2':['10'],'3':['9']},
+    p2_choices:['0.333...','0.3','10','100','9','3'],
+    p3_prompt:'0.272727... = 27/99 = 3/11임을 위 기법으로 보이시오.' },
+
+  { id:'m2_rat_periodic', title:'유리수는 유한 또는 순환소수', unit:'수와식', difficulty:3, box:1, done:false,
+    given:'나눗셈에서 나머지의 종류는 분모보다 작은 자연수',
+    theorem:'기약분수 a/b의 소수 표현은 <b>반드시 유한 또는 순환</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'a÷b의 나머지는 0,1,...,(b−1) 중 하나.', answer_pos:1 },
+      { key:'B', text:'b번 안에 같은 나머지가 다시 등장(비둘기집).', answer_pos:2 },
+      { key:'C', text:'나머지 0이면 유한, 반복이면 순환소수. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 나머지 종류는 {1}개 이하.<br>② {2} 안에 같은 나머지 재등장.<br>③ 따라서 유한 또는 {3}소수.',
+    p2_answers:{'1':['b'],'2':['b번','b'],'3':['순환']},
+    p2_choices:['b','b−1','a','b번','순환','유한','유리'],
+    p3_prompt:'1/7이 순환소수임을 비둘기집 원리로 설명하시오.' },
+
+  { id:'m2_sq_plus', title:'(a+b)² = a²+2ab+b²', unit:'수와식', difficulty:1, box:1, done:false,
+    given:'분배법칙 · 곱셈의 교환·결합법칙',
+    theorem:'<b>(a+b)² = a² + 2ab + b²</b>',
+    figure:'sq_plus',
+    p1_cards:[
+      { key:'A', text:'(a+b)² = (a+b)(a+b).', answer_pos:1 },
+      { key:'B', text:'분배: = a(a+b) + b(a+b) = a²+ab+ba+b².', answer_pos:2 },
+      { key:'C', text:'ab=ba이므로 = a²+2ab+b². ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① (a+b)² = (a+b)·{1}.<br>② 분배 = a²+ab+{2}+b².<br>③ ∴ a²+{3}ab+b².',
+    p2_answers:{'1':['(a+b)','a+b'],'2':['ba','ab'],'3':['2']},
+    p2_choices:['(a+b)','a+b','ab','ba','2','a','b'],
+    p3_prompt:'정사각형 분할로 (a+b)² = a²+2ab+b²를 시각적으로 보이시오.' },
+
+  { id:'m2_sq_minus', title:'(a−b)² = a²−2ab+b²', unit:'수와식', difficulty:1, box:1, done:false,
+    given:'분배법칙 · −b의 정의',
+    theorem:'<b>(a−b)² = a² − 2ab + b²</b>',
+    figure:'sq_minus',
+    p1_cards:[
+      { key:'A', text:'(a−b)² = (a+(−b))².', answer_pos:1 },
+      { key:'B', text:'합의 제곱 공식: a²+2a(−b)+(−b)².', answer_pos:2 },
+      { key:'C', text:'= a²−2ab+b². ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① (a−b)² = (a+({1}))².<br>② = a²+2a·(−b)+(−b)².<br>③ ∴ a²−{2}ab+{3}.',
+    p2_answers:{'1':['−b','-b'],'2':['2'],'3':['b²']},
+    p2_choices:['−b','b','2','a','b²','a²','ab'],
+    p3_prompt:'(a−b)²의 전개를 분배법칙만 써서 직접 보이시오.' },
+
+  { id:'m2_diff_sq', title:'(a+b)(a−b) = a²−b²', unit:'수와식', difficulty:1, box:1, done:false,
+    given:'분배법칙',
+    theorem:'<b>(a+b)(a−b) = a² − b²</b> (합·차의 곱 = 제곱의 차)',
+    figure:'diff_sq',
+    p1_cards:[
+      { key:'A', text:'(a+b)(a−b) = a(a−b) + b(a−b).', answer_pos:1 },
+      { key:'B', text:'= a²−ab + ab−b².', answer_pos:2 },
+      { key:'C', text:'중간 −ab+ab=0이므로 = a²−b². ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 분배 = a²−ab+{1}−b².<br>② {2} 항이 소거.<br>③ ∴ a²−{3}.',
+    p2_answers:{'1':['ab'],'2':['ab','−ab+ab'],'3':['b²']},
+    p2_choices:['ab','−ab','b²','a²','0','a','b'],
+    p3_prompt:'(7+3)(7−3)=49−9=40을 공식으로 확인하시오.' },
+
+  { id:'m2_poly_dist', title:'다항식 곱의 분배 일반화', unit:'수와식', difficulty:1, box:1, done:false,
+    given:'분배법칙 a(b+c)=ab+ac',
+    theorem:'<b>(a+b)(c+d) = ac+ad+bc+bd</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'(a+b)(c+d)에서 (c+d)를 한 덩어리로 본다.', answer_pos:1 },
+      { key:'B', text:'분배: a(c+d)+b(c+d).', answer_pos:2 },
+      { key:'C', text:'한 번 더 분배: ac+ad+bc+bd. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① (a+b)(c+d) = a(c+d)+{1}(c+d).<br>② = ac+{2}+bc+bd.<br>③ 항 {3}개.',
+    p2_answers:{'1':['b'],'2':['ad'],'3':['4']},
+    p2_choices:['a','b','c','ad','ac','bc','3','4'],
+    p3_prompt:'(x+2)(x+3) = x²+5x+6임을 분배로 보이시오.' },
+
+  // ── II. 부등식·연립 (4) ──
+  { id:'m2_ineq_add', title:'부등식 양변 덧셈 보존', unit:'부등식', difficulty:1, box:1, done:false,
+    given:'a<b의 정의: b−a > 0',
+    theorem:'a<b ⇒ <b>a+c < b+c</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'a<b이면 b−a>0.', answer_pos:1 },
+      { key:'B', text:'(b+c)−(a+c) = b−a > 0.', answer_pos:2 },
+      { key:'C', text:'∴ a+c < b+c. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① a<b ⇒ b−a {1} 0.<br>② (b+c)−(a+c) = {2}.<br>③ ∴ a+c {3} b+c.',
+    p2_answers:{'1':['>'],'2':['b−a','b-a'],'3':['<']},
+    p2_choices:['>','<','=','b−a','a−b','0','c'],
+    p3_prompt:'x<5이면 x+3<8임을 보이시오.' },
+
+  { id:'m2_ineq_neg', title:'부등식 음수 곱 → 부호 뒤집힘', unit:'부등식', difficulty:2, box:1, done:false,
+    given:'a<b ⇔ b−a>0 · 음수 곱하면 부호 반전',
+    theorem:'a<b이고 c<0이면 <b>ac > bc</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'b−a > 0이고 c<0.', answer_pos:1 },
+      { key:'B', text:'양수×음수 < 0이므로 c(b−a) < 0.', answer_pos:2 },
+      { key:'C', text:'cb−ca < 0 ⇒ ca > cb. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① b−a > {1}, c<0.<br>② c(b−a) {2} 0.<br>③ ∴ ac {3} bc.',
+    p2_answers:{'1':['0'],'2':['<'],'3':['>']},
+    p2_choices:['0','>','<','=','c','a','b'],
+    p3_prompt:'x<2의 양변에 −3을 곱하면 −3x>−6임을 정당화하시오.' },
+
+  { id:'m2_eliminate', title:'가감법의 정당성', unit:'연립방정식', difficulty:2, box:1, done:false,
+    given:'등식 양변에 같은 수를 더해도 등식 성립',
+    theorem:'두 등식 a=b, c=d ⇒ <b>a+c = b+d</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'a=b의 양변에 c를 더함: a+c=b+c.', answer_pos:1 },
+      { key:'B', text:'c=d이므로 b+c=b+d.', answer_pos:2 },
+      { key:'C', text:'∴ a+c = b+d. 두 식을 합칠 수 있음. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① a=b 양변에 {1}를 더함.<br>② c={2}이므로 치환.<br>③ ∴ a+c = b+{3}.',
+    p2_answers:{'1':['c'],'2':['d'],'3':['d']},
+    p2_choices:['a','b','c','d'],
+    p3_prompt:'연립방정식 가감법이 등식 성질로 정당화됨을 설명하시오.' },
+
+  { id:'m2_substitute', title:'대입법 = 가감법 (동치)', unit:'연립방정식', difficulty:2, box:1, done:false,
+    given:'한 변수에 대해 푼 식을 다른 식에 대입',
+    theorem:'대입법과 가감법은 <b>같은 해를 준다</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'식 ②에서 y = (식)으로 정리.', answer_pos:1 },
+      { key:'B', text:'식 ①의 y에 그 식을 대입.', answer_pos:2 },
+      { key:'C', text:'한 변수만 남은 일차방정식의 유일한 해. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① ②에서 {1}=··· 정리.<br>② ①에 {2}.<br>③ 한 변수 일차방정식 → {3} 해.',
+    p2_answers:{'1':['y'],'2':['대입'],'3':['유일']},
+    p2_choices:['x','y','대입','가감','유일','무수히'],
+    p3_prompt:'x+y=5, x−y=1을 대입법과 가감법으로 풀어 같음을 보이시오.' },
+
+  // ── III. 일차함수 (4) ──
+  { id:'m2_linear_line', title:'y=ax+b 그래프는 직선', unit:'일차함수', difficulty:2, box:1, done:false,
+    given:'두 점을 지나는 직선의 기울기 정의',
+    theorem:'<b>y = ax + b</b>의 그래프는 기울기 a, y절편 b인 <b>직선</b>',
+    figure:'linear',
+    p1_cards:[
+      { key:'A', text:'두 점 (x₁,ax₁+b), (x₂,ax₂+b).', answer_pos:1 },
+      { key:'B', text:'기울기 = (Δy)/(Δx) = a(x₂−x₁)/(x₂−x₁) = a.', answer_pos:2 },
+      { key:'C', text:'어느 두 점도 기울기 a로 같음 ⇒ 직선. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 두 점 (x₁,{1}+b), (x₂,ax₂+b).<br>② 기울기 = {2}.<br>③ 일정 ⇒ {3}.',
+    p2_answers:{'1':['ax₁'],'2':['a'],'3':['직선']},
+    p2_choices:['ax₁','x₁','a','b','직선','곡선','쌍곡선'],
+    p3_prompt:'y=2x+1의 그래프가 직선임을 두 점으로 확인하시오.' },
+
+  { id:'m2_slope_const', title:'기울기 a=Δy/Δx (일정)', unit:'일차함수', difficulty:2, box:1, done:false,
+    given:'y=ax+b · 두 점 P,Q',
+    theorem:'직선 위 임의의 두 점에서 <b>Δy/Δx = a</b> (일정)',
+    figure:'linear',
+    p1_cards:[
+      { key:'A', text:'P=(p,ap+b), Q=(q,aq+b).', answer_pos:1 },
+      { key:'B', text:'Δy = (aq+b)−(ap+b) = a(q−p).', answer_pos:2 },
+      { key:'C', text:'Δy/Δx = a(q−p)/(q−p) = a. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① Δy = a(q−{1}).<br>② Δx = q−p.<br>③ Δy/Δx = {2} (일정 = {3}).',
+    p2_answers:{'1':['p'],'2':['a'],'3':['기울기']},
+    p2_choices:['p','q','a','b','기울기','절편'],
+    p3_prompt:'y=3x+1에서 (0,1)과 (2,7)의 기울기가 3임을 보이시오.' },
+
+  { id:'m2_parallel_slope', title:'두 직선 평행 ⇔ 기울기 같음', unit:'일차함수', difficulty:2, box:1, done:false,
+    given:'두 일차함수 y=ax+b, y=a′x+b′',
+    theorem:'두 직선이 <b>평행 ⇔ a = a′</b>이고 b ≠ b′',
+    figure:'parallel',
+    p1_cards:[
+      { key:'A', text:'평행이면 만나지 않음 ⇒ 연립이 해 없음.', answer_pos:1 },
+      { key:'B', text:'(a−a′)x = b′−b, 해 없음 ⇒ a−a′=0, b≠b′.', answer_pos:2 },
+      { key:'C', text:'∴ a=a′, b≠b′. 역도 성립. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 평행 ⇒ 연립 해 {1}.<br>② (a−a′)x = b′−{2} 해 없음.<br>③ ∴ a={3}, b≠b′.',
+    p2_answers:{'1':['없음','0'],'2':['b'],'3':['a′']},
+    p2_choices:['없음','무수','a','b','a′','b′','0'],
+    p3_prompt:'y=2x+1과 y=2x+5가 평행임을 기울기로 설명하시오.' },
+
+  { id:'m2_eq_line', title:'일차방정식 ax+by+c=0 = 직선', unit:'일차함수', difficulty:1, box:1, done:false,
+    given:'b≠0이면 ax+by+c=0 → y=−(a/b)x−(c/b)',
+    theorem:'<b>ax+by+c=0 (b≠0)</b>의 그래프는 직선',
+    figure:'linear',
+    p1_cards:[
+      { key:'A', text:'b≠0이면 y에 대해 정리: y = −(a/b)x − (c/b).', answer_pos:1 },
+      { key:'B', text:'이는 y=Ax+B 꼴 (A=−a/b, B=−c/b).', answer_pos:2 },
+      { key:'C', text:'일차함수 그래프는 직선. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① b≠0 ⇒ y에 대해 정리: y = −(a/{1})x − c/b.<br>② y={2}x+B 꼴.<br>③ ∴ {3}.',
+    p2_answers:{'1':['b'],'2':['A'],'3':['직선']},
+    p2_choices:['a','b','c','A','직선','곡선'],
+    p3_prompt:'2x+3y−6=0이 직선임을 y에 대해 풀어서 보이시오.' },
+
+  // ── IV. 삼각형의 성질 (6) ──
+  { id:'m2_isoc_base', title:'이등변삼각형 두 밑각이 같다', unit:'삼각형', difficulty:2, box:1, done:false,
+    given:'AB=AC인 △ABC · SAS 합동 조건',
+    theorem:'이등변삼각형의 <b>두 밑각 ∠B = ∠C</b>',
+    figure:'isoc',
+    p1_cards:[
+      { key:'A', text:'∠A 이등분선과 BC 교점을 D.', answer_pos:1 },
+      { key:'B', text:'△ABD≡△ACD (AB=AC, ∠BAD=∠CAD, AD공통, SAS).', answer_pos:2 },
+      { key:'C', text:'대응각 ∠B = ∠C. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① ∠A 이등분선과 BC 교점 {1}.<br>② △ABD≡△ACD ({2} 합동).<br>③ ∴ ∠B = ∠{3}.',
+    p2_answers:{'1':['D'],'2':['SAS'],'3':['C']},
+    p2_choices:['D','E','SSS','SAS','ASA','B','C'],
+    p3_prompt:'이등변삼각형 두 밑각이 같음을 SAS 합동으로 증명하시오.' },
+
+  { id:'m2_isoc_perp', title:'꼭지각 이등분선=수직이등분선', unit:'삼각형', difficulty:3, box:1, done:false,
+    given:'AB=AC · 위 정리(이등분선이 BC의 중점을 지남)',
+    theorem:'이등변삼각형 꼭지각 이등분선은 <b>밑변을 수직이등분</b>',
+    figure:'isoc',
+    p1_cards:[
+      { key:'A', text:'△ABD≡△ACD ⇒ BD=DC (이등분).', answer_pos:1 },
+      { key:'B', text:'대응각 ∠ADB=∠ADC.', answer_pos:2 },
+      { key:'C', text:'∠ADB+∠ADC=180°이므로 둘 다 90°. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 합동 ⇒ BD={1}.<br>② ∠ADB=∠ADC, 합 {2}°.<br>③ ∴ 각각 {3}°.',
+    p2_answers:{'1':['DC'],'2':['180'],'3':['90']},
+    p2_choices:['DC','BC','180','90','60','45'],
+    p3_prompt:'꼭지각 이등분선이 밑변을 수직이등분함을 보이시오.' },
+
+  { id:'m2_rhs', title:'직각삼각형 합동 (RHS)', unit:'삼각형', difficulty:2, box:1, done:false,
+    given:'두 직각삼각형 · 빗변(H) · 한 변(S) 같음',
+    theorem:'두 직각삼각형: <b>빗변과 한 변이 같으면 합동</b> (RHS)',
+    figure:'rhs',
+    p1_cards:[
+      { key:'A', text:'두 △에서 빗변 H, 한 직각변 S 같음, 직각도 같음.', answer_pos:1 },
+      { key:'B', text:'피타고라스: 나머지 변² = H²−S² (둘 다 같음).', answer_pos:2 },
+      { key:'C', text:'세 변 모두 같음 ⇒ SSS 합동. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 빗변 H · 한 변 S · 직각 {1}.<br>② 나머지 변² = H²−{2}.<br>③ {3} 합동.',
+    p2_answers:{'1':['R','90°'],'2':['S²'],'3':['SSS']},
+    p2_choices:['R','90°','S','S²','H²','SSS','SAS','ASA'],
+    p3_prompt:'RHS 합동 조건을 피타고라스 정리로 정당화하시오.' },
+
+  { id:'m2_circumcenter', title:'삼각형 외심 (세 수직이등분선)', unit:'삼각형', difficulty:3, box:1, done:false,
+    given:'수직이등분선 위 점은 양 끝점에서 같은 거리',
+    theorem:'삼각형 세 변의 <b>수직이등분선이 한 점에서 만남</b> (외심)',
+    figure:'circum',
+    p1_cards:[
+      { key:'A', text:'AB의 수직이등분선 위 P: PA=PB.', answer_pos:1 },
+      { key:'B', text:'BC의 수직이등분선과 교점 O: OB=OC.', answer_pos:2 },
+      { key:'C', text:'OA=OB=OC ⇒ O는 CA 수직이등분선에도 있음. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① AB 수직이등분선 위 점: PA={1}.<br>② BC 수직이등분선 교점 O: OB={2}.<br>③ ∴ O는 {3}점에서 등거리 = 외심.',
+    p2_answers:{'1':['PB'],'2':['OC'],'3':['세','3']},
+    p2_choices:['PA','PB','OB','OC','세','3','두'],
+    p3_prompt:'세 수직이등분선이 한 점에서 만남을 등거리 성질로 보이시오.' },
+
+  { id:'m2_incenter', title:'삼각형 내심 (세 각의 이등분선)', unit:'삼각형', difficulty:3, box:1, done:false,
+    given:'각 이등분선 위 점은 두 변에서 같은 거리',
+    theorem:'삼각형 세 <b>내각 이등분선이 한 점에서 만남</b> (내심)',
+    figure:'incenter',
+    p1_cards:[
+      { key:'A', text:'∠A 이등분선 위 점: AB,AC에서 같은 거리.', answer_pos:1 },
+      { key:'B', text:'∠B 이등분선과 교점 I: AB,BC에서 같은 거리.', answer_pos:2 },
+      { key:'C', text:'세 변에서 거리 같음 ⇒ I는 ∠C 이등분선 위에도. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① ∠A 이등분선 위 점: AB,{1}에서 등거리.<br>② ∠B 이등분선 교점 I: 세 변 등거리.<br>③ ∴ I는 ∠{2} 이등분선 위 = {3}.',
+    p2_answers:{'1':['AC'],'2':['C'],'3':['내심']},
+    p2_choices:['AB','AC','BC','A','B','C','내심','외심'],
+    p3_prompt:'세 각 이등분선이 한 점에서 만남을 등거리 성질로 보이시오.' },
+
+  { id:'m2_congru', title:'삼각형 합동 조건 (SSS·SAS·ASA)', unit:'삼각형', difficulty:1, box:1, done:false,
+    given:'합동: 모든 대응 변·각이 같음',
+    theorem:'두 삼각형은 <b>SSS, SAS, ASA</b> 중 하나면 합동',
+    figure:'congru',
+    p1_cards:[
+      { key:'A', text:'SSS: 세 변이 같으면 모양·크기 결정.', answer_pos:1 },
+      { key:'B', text:'SAS: 두 변과 끼인각이 같으면 합동.', answer_pos:2 },
+      { key:'C', text:'ASA: 한 변과 양 끝각이 같으면 합동.', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① {1}: 세 변.<br>② {2}: 두 변+끼인각.<br>③ {3}: 한 변+양 끝각.',
+    p2_answers:{'1':['SSS'],'2':['SAS'],'3':['ASA']},
+    p2_choices:['SSS','SAS','ASA','AAS','RHS'],
+    p3_prompt:'세 합동 조건을 도형으로 시각화해 설명하시오.' },
+
+  // ── V. 사각형 (5) ──
+  { id:'m2_para_sides', title:'평행사변형 두 쌍 대변이 같다', unit:'사각형', difficulty:2, box:1, done:false,
+    given:'평행사변형: 두 쌍의 대변이 평행',
+    theorem:'평행사변형 ABCD에서 <b>AB=DC, AD=BC</b>',
+    figure:'para',
+    p1_cards:[
+      { key:'A', text:'대각선 AC를 그어 △ABC와 △CDA 비교.', answer_pos:1 },
+      { key:'B', text:'AC공통, ∠BAC=∠DCA(엇각), ∠BCA=∠DAC(엇각).', answer_pos:2 },
+      { key:'C', text:'ASA 합동 ⇒ AB=DC, BC=AD. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 대각선 {1}.<br>② AC공통+엇각 두 쌍 ⇒ {2} 합동.<br>③ ∴ AB=DC, AD={3}.',
+    p2_answers:{'1':['AC'],'2':['ASA'],'3':['BC']},
+    p2_choices:['AC','BD','SSS','SAS','ASA','BC','DC','AD'],
+    p3_prompt:'평행사변형의 대변이 같음을 ASA 합동으로 증명하시오.' },
+
+  { id:'m2_para_diag', title:'평행사변형 대각선 서로 이등분', unit:'사각형', difficulty:2, box:1, done:false,
+    given:'평행사변형 · 대변 평행 · 위 정리(대변 같음)',
+    theorem:'평행사변형의 <b>두 대각선은 서로를 이등분</b>',
+    figure:'para',
+    p1_cards:[
+      { key:'A', text:'대각선 교점 O. △AOB와 △COD 비교.', answer_pos:1 },
+      { key:'B', text:'AB=CD, ∠OAB=∠OCD(엇각), ∠OBA=∠ODC(엇각).', answer_pos:2 },
+      { key:'C', text:'ASA 합동 ⇒ OA=OC, OB=OD. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 교점 {1}.<br>② AB=CD+엇각 → {2} 합동.<br>③ OA={3}, OB=OD.',
+    p2_answers:{'1':['O'],'2':['ASA'],'3':['OC']},
+    p2_choices:['O','P','SSS','SAS','ASA','OB','OC','OD'],
+    p3_prompt:'평행사변형 두 대각선이 서로 이등분함을 합동으로 보이시오.' },
+
+  { id:'m2_rhom_diag', title:'마름모 대각선 수직 이등분', unit:'사각형', difficulty:2, box:1, done:false,
+    given:'마름모 = 네 변이 모두 같은 평행사변형',
+    theorem:'마름모의 두 <b>대각선은 서로 수직이등분</b>',
+    figure:'rhom',
+    p1_cards:[
+      { key:'A', text:'평행사변형이므로 OA=OC, OB=OD (이등분).', answer_pos:1 },
+      { key:'B', text:'△AOB≡△COB (SSS: AB=CB, OA=OC, OB공통).', answer_pos:2 },
+      { key:'C', text:'∠AOB=∠COB이고 합 180° ⇒ 90°. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 평행사변형 ⇒ {1}.<br>② △AOB≡△COB ({2}).<br>③ ∠AOB=∠COB=180°/2={3}°.',
+    p2_answers:{'1':['이등분'],'2':['SSS'],'3':['90']},
+    p2_choices:['이등분','수직','SSS','SAS','ASA','90','180','45'],
+    p3_prompt:'마름모 두 대각선이 수직임을 SSS 합동으로 보이시오.' },
+
+  { id:'m2_rect_diag', title:'직사각형 두 대각선 길이 같다', unit:'사각형', difficulty:1, box:1, done:false,
+    given:'직사각형 = 네 각이 직각인 평행사변형',
+    theorem:'직사각형의 <b>두 대각선의 길이가 같다</b>',
+    figure:'rect',
+    p1_cards:[
+      { key:'A', text:'△ABC와 △DCB 비교: AB=DC, BC공통, ∠B=∠C=90°.', answer_pos:1 },
+      { key:'B', text:'SAS 합동.', answer_pos:2 },
+      { key:'C', text:'대응 변 AC = DB. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① ∠B=∠C={1}°, BC 공통.<br>② {2} 합동.<br>③ ∴ AC = {3}.',
+    p2_answers:{'1':['90'],'2':['SAS'],'3':['DB','BD']},
+    p2_choices:['90','60','45','SSS','SAS','ASA','DB','BD','AB'],
+    p3_prompt:'직사각형 두 대각선이 같음을 SAS 합동으로 증명하시오.' },
+
+  { id:'m2_square', title:'정사각형 = 마름모 ∩ 직사각형', unit:'사각형', difficulty:1, box:1, done:false,
+    given:'마름모(네 변 같음) · 직사각형(네 각 직각)',
+    theorem:'<b>정사각형 ⇔ 마름모이면서 직사각형</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'정사각형은 네 변 같고 네 각 직각.', answer_pos:1 },
+      { key:'B', text:'네 변 같음 ⇒ 마름모, 네 각 직각 ⇒ 직사각형.', answer_pos:2 },
+      { key:'C', text:'역으로 마름모이며 직사각형이면 정의 만족. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① 정사각형: 네 변 같고 네 각 {1}.<br>② 네 변 같음 ⇒ {2}, 네 각 직각 ⇒ 직사각형.<br>③ ∴ 정사각형 = 마름모 ∩ {3}.',
+    p2_answers:{'1':['직각','90°'],'2':['마름모'],'3':['직사각형']},
+    p2_choices:['직각','90°','마름모','직사각형','평행사변형'],
+    p3_prompt:'정사각형이 마름모와 직사각형의 공통집합임을 보이시오.' },
+
+  // ── VI. 닮음 (3) ──
+  { id:'m2_aa', title:'AA 닮음 조건', unit:'닮음', difficulty:2, box:1, done:false,
+    given:'삼각형 내각의 합 = 180°',
+    theorem:'두 삼각형 <b>두 각이 같으면 닮음</b> (AA)',
+    figure:'aa',
+    p1_cards:[
+      { key:'A', text:'∠A=∠A′, ∠B=∠B′이면 ∠C=180°−∠A−∠B = ∠C′.', answer_pos:1 },
+      { key:'B', text:'세 각이 모두 같음.', answer_pos:2 },
+      { key:'C', text:'대응 변의 비가 일정 ⇒ 닮음. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① ∠A=∠A′, ∠B=∠B′ ⇒ ∠C={1}°−∠A−∠B = ∠C′.<br>② 세 각 같음.<br>③ ∴ {2} ⇒ {3}.',
+    p2_answers:{'1':['180'],'2':['닮음','대응변비 일정'],'3':['닮음']},
+    p2_choices:['180','90','360','닮음','합동','대응변비 일정'],
+    p3_prompt:'두 각만 같아도 닮음이 됨을 내각 합으로 보이시오.' },
+
+  { id:'m2_thales', title:'평행선과 비례 (탈레스)', unit:'닮음', difficulty:3, box:1, done:false,
+    given:'△ABC에서 BC에 평행한 직선이 AB,AC와 D,E에서 만남',
+    theorem:'<b>AD/DB = AE/EC</b> (평행선이 변을 같은 비로 자름)',
+    figure:'thales',
+    p1_cards:[
+      { key:'A', text:'DE∥BC ⇒ ∠ADE=∠ABC, ∠AED=∠ACB (동위각).', answer_pos:1 },
+      { key:'B', text:'∠A공통이므로 △ADE∽△ABC (AA 닮음).', answer_pos:2 },
+      { key:'C', text:'AD/AB = AE/AC ⇒ AD/DB = AE/EC. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① DE∥BC ⇒ {1}각이 같음.<br>② △ADE∽△ABC ({2}).<br>③ ∴ AD/DB = AE/{3}.',
+    p2_answers:{'1':['동위'],'2':['AA'],'3':['EC']},
+    p2_choices:['동위','엇각','맞꼭지','AA','SAS','SSS','EC','BC','AC'],
+    p3_prompt:'탈레스 정리(평행선이 변을 같은 비로 자름)를 AA 닮음으로 증명하시오.' },
+
+  { id:'m2_midpoint', title:'삼각형 중점연결정리', unit:'닮음', difficulty:2, box:1, done:false,
+    given:'△ABC에서 AB,AC의 중점 M,N',
+    theorem:'<b>MN ∥ BC, MN = ½BC</b>',
+    figure:'midpt',
+    p1_cards:[
+      { key:'A', text:'AM/AB = AN/AC = 1/2, ∠A 공통.', answer_pos:1 },
+      { key:'B', text:'△AMN∽△ABC (SAS 닮음, 비 1:2).', answer_pos:2 },
+      { key:'C', text:'∠AMN=∠ABC ⇒ MN∥BC, MN=½BC. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① AM/AB = AN/AC = {1}.<br>② {2} 닮음 (비 1:2).<br>③ ∴ MN∥BC, MN={3}BC.',
+    p2_answers:{'1':['1/2','½'],'2':['SAS'],'3':['1/2','½']},
+    p2_choices:['1/2','½','1/3','SSS','SAS','AA','BC','AB'],
+    p3_prompt:'중점연결정리(MN∥BC, MN=½BC)를 SAS 닮음으로 보이시오.' },
+
+  // ── VII. 확률 (3) ──
+  { id:'m2_prob_range', title:'확률 0 ≤ P(A) ≤ 1', unit:'확률', difficulty:1, box:1, done:false,
+    given:'P(A) = (사건 A의 경우의 수)/(전체 경우의 수)',
+    theorem:'모든 사건 A에 대해 <b>0 ≤ P(A) ≤ 1</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'사건 경우의 수 ≥ 0, 전체 > 0.', answer_pos:1 },
+      { key:'B', text:'∴ P(A) = (≥0)/(>0) ≥ 0.', answer_pos:2 },
+      { key:'C', text:'사건 경우 ≤ 전체이므로 P(A) ≤ 1. ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① P(A) = a/n, a≥{1}, n>0.<br>② ∴ P(A) ≥ 0.<br>③ a≤n ⇒ P(A) ≤ {2}.<br>④ ∴ {3} ≤ P(A) ≤ 1.',
+    p2_answers:{'1':['0'],'2':['1'],'3':['0']},
+    p2_choices:['0','1','n','a'],
+    p3_prompt:'주사위 모든 사건에서 0≤P≤1임을 확인하시오.' },
+
+  { id:'m2_complement', title:'여사건 P(Aᶜ)=1−P(A)', unit:'확률', difficulty:1, box:1, done:false,
+    given:'P(전체)=1 · A와 Aᶜ는 배반·합=전체',
+    theorem:'<b>P(Aᶜ) = 1 − P(A)</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'A∪Aᶜ = 전체, A∩Aᶜ = ∅.', answer_pos:1 },
+      { key:'B', text:'P(A)+P(Aᶜ) = P(전체) = 1.', answer_pos:2 },
+      { key:'C', text:'∴ P(Aᶜ) = 1 − P(A). ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① A∪Aᶜ = {1}.<br>② P(A)+P(Aᶜ) = {2}.<br>③ ∴ P(Aᶜ) = {3}−P(A).',
+    p2_answers:{'1':['전체','1'],'2':['1'],'3':['1']},
+    p2_choices:['전체','공집합','0','1','P(A)'],
+    p3_prompt:'주사위 6이 안 나올 확률 = 5/6임을 보이시오.' },
+
+  { id:'m2_disjoint', title:'배반사건 합의 법칙', unit:'확률', difficulty:1, box:1, done:false,
+    given:'A∩B=∅인 배반사건',
+    theorem:'배반사건이면 <b>P(A∪B) = P(A) + P(B)</b>',
+    figure:null,
+    p1_cards:[
+      { key:'A', text:'A,B 배반: 공통 원소 0개.', answer_pos:1 },
+      { key:'B', text:'A∪B의 원소 수 = (A의 원소)+(B의 원소).', answer_pos:2 },
+      { key:'C', text:'양변을 전체로 나눔: P(A∪B)=P(A)+P(B). ✅', answer_pos:3 },
+    ], p1_answer:['A','B','C'],
+    p2_template:'① A∩B = {1}.<br>② |A∪B| = |A|+{2}.<br>③ ∴ P(A∪B) = P(A)+{3}.',
+    p2_answers:{'1':['∅','공집합'],'2':['|B|','B'],'3':['P(B)']},
+    p2_choices:['∅','공집합','|A|','|B|','B','P(A)','P(B)'],
+    p3_prompt:'주사위 1 또는 6이 나올 확률 = 1/3임을 보이시오.' },
+];
+
+// ── 도형 SVG 묶음 ──
+const FIGURES = {
+  sq_plus: `<svg viewBox="0 0 240 240" width="100%" style="max-width:240px"><style>.b{fill:#dbeafe;stroke:#1e40af;stroke-width:1.5}.r{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}.s{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}.l{font:bold 13px sans-serif}</style><rect class="b" x="20" y="20" width="120" height="120"/><text class="l" fill="#1e40af" x="65" y="85">a²</text><rect class="r" x="140" y="20" width="80" height="120"/><text class="l" fill="#d97706" x="170" y="85">ab</text><rect class="r" x="20" y="140" width="120" height="80"/><text class="l" fill="#d97706" x="65" y="185">ab</text><rect class="s" x="140" y="140" width="80" height="80"/><text class="l" fill="#dc2626" x="170" y="185">b²</text></svg>`,
+  sq_minus: `<svg viewBox="0 0 240 240" width="100%" style="max-width:240px"><style>.b{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}.in{fill:#dbeafe;stroke:#1e40af;stroke-width:1.5}.l{font:bold 13px sans-serif}</style><rect class="b" x="20" y="20" width="200" height="200"/><text class="l" fill="#dc2626" x="100" y="50">a²</text><rect class="in" x="20" y="20" width="160" height="160"/><text class="l" fill="#1e40af" x="80" y="110">(a−b)²</text><text font-size="11" fill="#374151" x="180" y="200">b²</text></svg>`,
+  diff_sq: `<svg viewBox="0 0 260 200" width="100%" style="max-width:260px"><style>.r{fill:#dbeafe;stroke:#1e40af;stroke-width:1.5}.l{font:bold 13px sans-serif}</style><rect class="r" x="20" y="20" width="220" height="160"/><line x1="180" y1="20" x2="180" y2="180" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="20" y1="140" x2="240" y2="140" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/><text class="l" fill="#1e40af" x="80" y="90">(a+b)(a−b)</text><text font-size="11" x="80" y="14">a+b</text><text font-size="11" x="245" y="100">a−b</text></svg>`,
+  linear: `<svg viewBox="0 0 240 200" width="100%" style="max-width:240px"><style>.ax{stroke:#9ca3af;stroke-width:1}.ln{stroke:#1e40af;stroke-width:2.5}.pt{fill:#dc2626}.l{font:11px sans-serif}</style><line class="ax" x1="20" y1="180" x2="220" y2="180"/><line class="ax" x1="40" y1="20" x2="40" y2="190"/><text class="l" x="225" y="184">x</text><text class="l" x="32" y="18">y</text><line class="ln" x1="40" y1="160" x2="220" y2="40"/><circle class="pt" cx="80" cy="133" r="3.5"/><circle class="pt" cx="160" cy="80" r="3.5"/><text class="l" fill="#dc2626" x="55" y="130">P</text><text class="l" fill="#dc2626" x="165" y="76">Q</text><text class="l" fill="#1e40af" x="170" y="55">y=ax+b</text><text class="l" x="20" y="172">b</text></svg>`,
+  parallel: `<svg viewBox="0 0 240 180" width="100%" style="max-width:240px"><style>.ax{stroke:#9ca3af;stroke-width:1}.l1{stroke:#1e40af;stroke-width:2.2}.l2{stroke:#16a34a;stroke-width:2.2}.l{font:11px sans-serif}</style><line class="ax" x1="20" y1="160" x2="220" y2="160"/><line class="ax" x1="40" y1="10" x2="40" y2="170"/><line class="l1" x1="40" y1="140" x2="220" y2="40"/><line class="l2" x1="40" y1="100" x2="220" y2="0"/><text class="l" fill="#1e40af" x="170" y="55">y=ax+b</text><text class="l" fill="#16a34a" x="170" y="20">y=ax+b′</text></svg>`,
+  isoc: `<svg viewBox="0 0 240 220" width="100%" style="max-width:240px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.h{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:5 3}.l{font:bold 13px sans-serif}</style><polygon class="t" points="120,20 40,200 200,200"/><line class="h" x1="120" y1="20" x2="120" y2="200"/><text class="l" x="115" y="14">A</text><text class="l" x="28" y="218">B</text><text class="l" x="200" y="218">C</text><text class="l" x="115" y="218" fill="#dc2626">D</text><text font-size="10" fill="#1e40af" x="60" y="105">AB=AC</text></svg>`,
+  rhs: `<svg viewBox="0 0 280 180" width="100%" style="max-width:280px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.r{fill:none;stroke:#dc2626;stroke-width:1.2}</style><polygon class="t" points="20,160 130,160 20,40"/><rect class="r" x="20" y="148" width="12" height="12"/><polygon class="t" points="160,160 270,160 160,40"/><rect class="r" x="160" y="148" width="12" height="12"/><text font-size="10" fill="#1e40af" x="40" y="100">H</text><text font-size="10" fill="#1e40af" x="60" y="175">S</text><text font-size="10" fill="#1e40af" x="180" y="100">H</text><text font-size="10" fill="#1e40af" x="200" y="175">S</text></svg>`,
+  circum: `<svg viewBox="0 0 240 220" width="100%" style="max-width:240px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.c{fill:none;stroke:#16a34a;stroke-width:1.2;stroke-dasharray:3 2}.b{stroke:#dc2626;stroke-width:1.2;stroke-dasharray:5 3}.l{font:bold 12px sans-serif}</style><polygon class="t" points="120,30 40,180 200,180"/><circle class="c" cx="120" cy="120" r="100"/><circle cx="120" cy="120" r="3.5" fill="#16a34a"/><line class="b" x1="80" y1="105" x2="120" y2="60"/><line class="b" x1="120" y1="180" x2="120" y2="120"/><line class="b" x1="160" y1="105" x2="120" y2="60"/><text class="l" x="115" y="22">A</text><text class="l" x="30" y="195">B</text><text class="l" x="200" y="195">C</text><text class="l" fill="#16a34a" x="125" y="120">O</text></svg>`,
+  incenter: `<svg viewBox="0 0 240 220" width="100%" style="max-width:240px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.c{fill:none;stroke:#d97706;stroke-width:1.2;stroke-dasharray:3 2}.b{stroke:#7c3aed;stroke-width:1.2}.l{font:bold 12px sans-serif}</style><polygon class="t" points="120,30 40,180 200,180"/><circle class="c" cx="120" cy="135" r="40"/><circle cx="120" cy="135" r="3.5" fill="#7c3aed"/><line class="b" x1="120" y1="30" x2="120" y2="180"/><line class="b" x1="40" y1="180" x2="160" y2="105"/><line class="b" x1="200" y1="180" x2="80" y2="105"/><text class="l" x="115" y="22">A</text><text class="l" x="30" y="195">B</text><text class="l" x="200" y="195">C</text><text class="l" fill="#7c3aed" x="125" y="138">I</text></svg>`,
+  congru: `<svg viewBox="0 0 280 180" width="100%" style="max-width:280px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.l{font:bold 12px sans-serif}</style><polygon class="t" points="20,160 100,160 60,40"/><text class="l" x="50" y="170">SSS</text><polygon class="t" points="120,160 200,160 160,40"/><text class="l" x="150" y="170">SAS</text><polygon class="t" points="220,160 280,160 250,40"/><text class="l" x="240" y="170">ASA</text></svg>`,
+  para: `<svg viewBox="0 0 280 180" width="100%" style="max-width:280px"><style>.q{fill:none;stroke:#1e40af;stroke-width:2.2}.d{stroke:#dc2626;stroke-width:1.2;stroke-dasharray:4 3}.l{font:bold 12px sans-serif}</style><polygon class="q" points="40,140 220,140 240,40 60,40"/><line class="d" x1="40" y1="140" x2="240" y2="40"/><line class="d" x1="60" y1="40" x2="220" y2="140"/><circle cx="140" cy="90" r="3" fill="#dc2626"/><text class="l" x="50" y="158">B</text><text class="l" x="220" y="158">C</text><text class="l" x="50" y="34">A</text><text class="l" x="240" y="34">D</text><text class="l" fill="#dc2626" x="148" y="92">O</text></svg>`,
+  rhom: `<svg viewBox="0 0 220 220" width="100%" style="max-width:220px"><style>.q{fill:none;stroke:#1e40af;stroke-width:2.2}.d{stroke:#dc2626;stroke-width:1.2;stroke-dasharray:4 3}</style><polygon class="q" points="110,20 200,110 110,200 20,110"/><line class="d" x1="110" y1="20" x2="110" y2="200"/><line class="d" x1="20" y1="110" x2="200" y2="110"/><rect x="105" y="105" width="10" height="10" fill="none" stroke="#dc2626" stroke-width="1"/></svg>`,
+  rect: `<svg viewBox="0 0 280 180" width="100%" style="max-width:280px"><style>.q{fill:none;stroke:#1e40af;stroke-width:2.2}.d{stroke:#dc2626;stroke-width:1.5}.l{font:bold 12px sans-serif}</style><rect class="q" x="40" y="40" width="200" height="100"/><line class="d" x1="40" y1="40" x2="240" y2="140"/><line class="d" x1="240" y1="40" x2="40" y2="140"/><text class="l" x="32" y="34">A</text><text class="l" x="244" y="34">B</text><text class="l" x="244" y="158">C</text><text class="l" x="32" y="158">D</text></svg>`,
+  aa: `<svg viewBox="0 0 280 180" width="100%" style="max-width:280px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.l{font:bold 12px sans-serif}</style><polygon class="t" points="20,160 100,160 60,60"/><polygon class="t" points="140,160 270,160 205,30"/><text class="l" x="50" y="172">△ABC</text><text class="l" x="190" y="172">△A′B′C′</text></svg>`,
+  thales: `<svg viewBox="0 0 240 200" width="100%" style="max-width:240px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.p{stroke:#dc2626;stroke-width:2}.l{font:bold 12px sans-serif}</style><polygon class="t" points="120,20 30,180 210,180"/><line class="p" x1="75" y1="100" x2="165" y2="100"/><text class="l" x="115" y="14">A</text><text class="l" x="20" y="195">B</text><text class="l" x="210" y="195">C</text><text class="l" fill="#dc2626" x="58" y="98">D</text><text class="l" fill="#dc2626" x="170" y="98">E</text></svg>`,
+  midpt: `<svg viewBox="0 0 240 200" width="100%" style="max-width:240px"><style>.t{fill:none;stroke:#1e40af;stroke-width:2.2}.m{stroke:#dc2626;stroke-width:2}.l{font:bold 12px sans-serif}</style><polygon class="t" points="120,20 30,180 210,180"/><line class="m" x1="75" y1="100" x2="165" y2="100"/><circle cx="75" cy="100" r="3.5" fill="#dc2626"/><circle cx="165" cy="100" r="3.5" fill="#dc2626"/><text class="l" x="115" y="14">A</text><text class="l" fill="#dc2626" x="55" y="98">M</text><text class="l" fill="#dc2626" x="170" y="98">N</text><text class="l" x="20" y="195">B</text><text class="l" x="210" y="195">C</text></svg>`,
+};
+
+
+// ── 상태 ──
+let state = {
+  currentProofId: null,
+  currentPhase: 0,
+  phase1Order: [],
+  phase1Tries: 0,
+  phase1StartTime: null,
+  phase1Correct: 0,
+  phase2Answers: {},
+  p2ActiveKey: null,
+  phase3Text: '',
+};
+
+function proof() { return PROOFS.find(p => p.id === state.currentProofId); }
+
+// ── 화면 전환 ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function setTop(title, badge, progress) {
+  document.getElementById('topTitle').textContent = title;
+  document.getElementById('phaseBadge').textContent = badge;
+  document.getElementById('progressFill').style.width = progress + '%';
+}
+function setFooter(html) {
+  document.getElementById('footer').innerHTML = html;
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+// ── 홈 ──
+function goHome() {
+  state.currentProofId = null;
+  setTop('오늘의 학습', '홈', 0);
+  renderHome();
+  setFooter('');
+  showScreen('screenHome');
+}
+function renderHome() {
+  const doneCount = PROOFS.filter(p => p.done).length;
+  document.getElementById('homeProgress').textContent = `${doneCount} / ${PROOFS.length} 증명`;
+  const list = document.getElementById('proofList');
+  list.innerHTML = PROOFS.map(p => `
+    <div class="proof-item ${p.done?'done':''}" onclick="startProof('${p.id}')">
+      <div class="title">${p.title} ${p.done?'✓':''}</div>
+      <div class="meta">
+        ${p.unit?`<span style="background:#eef2ff;color:#3730a3;padding:1px 7px;border-radius:4px;font-weight:600">${p.unit}</span>`:''}
+        <span>난이도 ${'★'.repeat(p.difficulty)}${'☆'.repeat(3-p.difficulty)}</span>
+        ${p.figure?'<span style="color:#1e40af;font-weight:600">📐 도형</span>':''}
+      </div>
+    </div>`).join('');
+}
+
+// ── 증명 시작 (Phase 1) ──
+function startProof(id) {
+  state.currentProofId = id;
+  state.currentPhase = 1;
+  state.phase1Tries = 0;
+  state.phase1StartTime = Date.now();
+  const p = proof();
+  setTop(p.title, '1/3', 33);
+  document.getElementById('given1').innerHTML = p.given;
+  document.getElementById('theorem1').innerHTML = p.theorem;
+  document.getElementById('figureBox').innerHTML = (p.figure && FIGURES[p.figure]) || '<div style="padding:30px;color:#9ca3af;font-size:13px">(이 증명은 도형이 없습니다)</div>';
+  // 카드를 셔플해서 배치
+  const shuffled = [...p.p1_cards].sort(() => Math.random() - 0.5);
+  state.phase1Order = shuffled.map(c => c.key);
+  selectedIdx = null;
+  renderPhase1Cards();
+  setFooter(`<button class="btn btn-primary" onclick="submitPhase1()">제출</button>`);
+  showScreen('screenPhase1');
+}
+
+let selectedIdx = null;
+function renderPhase1Cards() {
+  const p = proof();
+  const n = state.phase1Order.length;
+  const html = state.phase1Order.map((key, idx) => {
+    const card = p.p1_cards.find(c => c.key === key);
+    const sel = selectedIdx === idx ? ' selected' : '';
+    return `<div class="p1-row">
+      <div class="card${sel}" onclick="tapCard(${idx})">
+        <span class="num">${idx+1}</span>${card.text}
+      </div>
+      <div class="p1-arrows">
+        <button onclick="event.stopPropagation();moveCard(${idx},-1)" ${idx===0?'disabled':''}>▲</button>
+        <button onclick="event.stopPropagation();moveCard(${idx},1)" ${idx===n-1?'disabled':''}>▼</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('phase1Cards').innerHTML = html;
+}
+function tapCard(idx) {
+  if (selectedIdx === null) { selectedIdx = idx; }
+  else if (selectedIdx === idx) { selectedIdx = null; }
+  else {
+    const arr = state.phase1Order;
+    [arr[selectedIdx], arr[idx]] = [arr[idx], arr[selectedIdx]];
+    selectedIdx = null;
+  }
+  renderPhase1Cards();
+}
+function moveCard(idx, dir) {
+  const arr = state.phase1Order;
+  const j = idx + dir;
+  if (j < 0 || j >= arr.length) return;
+  [arr[idx], arr[j]] = [arr[j], arr[idx]];
+  selectedIdx = null;
+  renderPhase1Cards();
+}
+
+// ── Phase 1 제출 ──
+function submitPhase1() {
+  state.phase1Tries++;
+  const p = proof();
+  const correct = p.p1_answer;
+  let correctCount = 0;
+  state.phase1Order.forEach((k, i) => { if (k === correct[i]) correctCount++; });
+  state.phase1Correct = correctCount;
+
+  const elapsed = Math.round((Date.now() - state.phase1StartTime) / 1000);
+  const hero = document.getElementById('p1Hero');
+  const icon = document.getElementById('p1Icon');
+  const title = document.getElementById('p1Title');
+  const msg = document.getElementById('p1Msg');
+
+  document.getElementById('p1Correct').textContent = `${correctCount}/${correct.length}`;
+  document.getElementById('p1Time').textContent = `${elapsed}초`;
+  document.getElementById('p1Tries').textContent = `${state.phase1Tries}회`;
+
+  const fb = document.getElementById('p1Feedback');
+  const feedbackCards = state.phase1Order.map((k,i) => {
+    const card = p.p1_cards.find(c => c.key === k);
+    const isRight = k === correct[i];
+    return `<div class="card ${isRight?'correct':'wrong'}" style="cursor:default;margin-bottom:8px">
+      <span class="num">${i+1}</span>${card.text}
+      ${!isRight ? `<div style="margin-top:6px;font-size:11px;color:#dc2626">→ 정답 위치: ${correct.indexOf(k)+1}번</div>` : ''}
+    </div>`;
+  }).join('');
+  fb.innerHTML = feedbackCards;
+
+  if (correctCount === correct.length) {
+    hero.className = 'hero pass';
+    icon.textContent = '🎉';
+    title.textContent = '정답입니다!';
+    title.style.color = '#16a34a';
+    msg.textContent = `Phase 1 통과 · +10 XP`;
+    setFooter(`<button class="btn btn-success" onclick="startPhase2()">Phase 2로 →</button>`);
+  } else {
+    hero.className = 'hero fail';
+    icon.textContent = '🤔';
+    title.textContent = '다시 생각해보자';
+    title.style.color = '#dc2626';
+    msg.textContent = `${correctCount}개 맞았어요 · 힌트를 보고 다시 시도`;
+    setFooter(`
+      <button class="btn btn-secondary" onclick="showAnswer()">정답 보기</button>
+      <button class="btn btn-primary" onclick="retryPhase1()">다시 시도</button>
+    `);
+  }
+  showScreen('screenPhase1Result');
+}
+function retryPhase1() {
+  state.phase1StartTime = Date.now();
+  showScreen('screenPhase1');
+  setFooter(`<button class="btn btn-primary" onclick="submitPhase1()">제출</button>`);
+}
+function showAnswer() {
+  const p = proof();
+  state.phase1Order = [...p.p1_answer];
+  renderPhase1Cards();
+  toast('정답 순서로 정렬됐어요');
+  showScreen('screenPhase1');
+  setFooter(`<button class="btn btn-primary" onclick="submitPhase1()">제출</button>`);
+}
+
+// ── Phase 2 ──
+function startPhase2() {
+  state.currentPhase = 2;
+  state.phase2Answers = {};
+  const p = proof();
+  setTop(p.title, '2/3', 66);
+  document.getElementById('figureBox2').innerHTML = (p.figure && FIGURES[p.figure]) || '<div style="padding:20px;color:#9ca3af;font-size:12px">(도형 없음)</div>';
+
+  state.p2ActiveKey = null;
+  state.p2UsedChoices = {};
+  renderPhase2();
+  setFooter(`<button class="btn btn-primary" onclick="submitPhase2()">제출</button>`);
+  showScreen('screenPhase2');
+}
+function renderPhase2() {
+  const p = proof();
+  let tmpl = p.p2_template;
+  Object.keys(p.p2_answers).forEach(k => {
+    const val = state.phase2Answers[k];
+    const active = state.p2ActiveKey === k ? ' active' : '';
+    const filled = val ? ' filled' : '';
+    const display = val || '&nbsp;?&nbsp;';
+    tmpl = tmpl.replace(`{${k}}`, `<span class="blank${active}${filled}" onclick="activateBlank('${k}')">${display}</span>`);
+  });
+  document.getElementById('fillBox').innerHTML = tmpl;
+
+  const choices = p.p2_choices || [];
+  const choiceHtml = choices.map(c => {
+    return `<button class="choice" onclick="pickChoice('${c.replace(/'/g,"\\'")}')">${c}</button>`;
+  }).join('');
+  document.getElementById('p2Choices').innerHTML = `<div class="choice-title">📝 보기에서 골라 빈칸을 눌러 채우세요 (같은 보기 중복 사용 가능)</div><div class="choice-grid">${choiceHtml}</div>`;
+}
+function activateBlank(k) {
+  if (state.phase2Answers[k]) {
+    delete state.phase2Answers[k];
+    state.p2ActiveKey = k;
+  } else {
+    state.p2ActiveKey = state.p2ActiveKey === k ? null : k;
+  }
+  renderPhase2();
+}
+function pickChoice(val) {
+  const p = proof();
+  let k = state.p2ActiveKey;
+  if (!k) {
+    k = Object.keys(p.p2_answers).find(key => !state.phase2Answers[key]);
+    if (!k) return;
+  }
+  state.phase2Answers[k] = val;
+  const keys = Object.keys(p.p2_answers);
+  const nextEmpty = keys.find(key => !state.phase2Answers[key]);
+  state.p2ActiveKey = nextEmpty || null;
+  renderPhase2();
+}
+
+function submitPhase2() {
+  const p = proof();
+  let correctCount = 0, total = 0;
+  const results = {};
+  Object.keys(p.p2_answers).forEach(k => {
+    total++;
+    const ans = (state.phase2Answers[k] || '').trim();
+    const acceptable = p.p2_answers[k];
+    const ok = acceptable.some(a => a === ans || a.replace(/\s/g,'') === ans.replace(/\s/g,''));
+    results[k] = { ok, given: ans, expected: acceptable[0] };
+    if (ok) correctCount++;
+  });
+
+  const hero = document.getElementById('p2Hero');
+  const icon = document.getElementById('p2Icon');
+  const title = document.getElementById('p2Title');
+  const msg = document.getElementById('p2Msg');
+
+  if (correctCount === total) {
+    hero.className = 'hero pass';
+    icon.textContent = '🎯';
+    title.textContent = '완벽해요!';
+    title.style.color = '#16a34a';
+    msg.textContent = `${total}/${total} 정답 · Phase 2 통과`;
+  } else {
+    hero.className = 'hero partial';
+    icon.textContent = '👍';
+    title.textContent = '거의 다 왔어요!';
+    title.style.color = '#d97706';
+    msg.textContent = `${correctCount}/${total} 정답 · 틀린 곳 확인해보세요`;
+  }
+
+  let tmpl = p.p2_template;
+  Object.keys(p.p2_answers).forEach(k => {
+    const r = results[k];
+    const cls = r.ok ? 'correct' : 'wrong';
+    const hint = !r.ok ? ` <span style="color:#dc2626;font-size:11px">(→ ${r.expected})</span>` : '';
+    tmpl = tmpl.replace(`{${k}}`, `<span class="blank ${cls}">${r.given||'(빈칸)'}</span>${hint}`);
+  });
+  document.getElementById('p2Review').innerHTML = tmpl;
+
+  const hintEl = document.getElementById('p2Hint');
+  if (correctCount === total) {
+    hintEl.style.display = 'none';
+    setFooter(`<button class="btn btn-success" onclick="startPhase3()">Phase 3로 →</button>`);
+  } else {
+    hintEl.style.display = 'block';
+    hintEl.innerHTML = '💡 틀린 부분을 고쳐서 다시 제출해보세요. 힌트: 평행선에서 엇갈려 만나는 각은 <b>엇각</b>입니다.';
+    setFooter(`<button class="btn btn-primary" onclick="startPhase2()">다시 제출</button>`);
+  }
+  showScreen('screenPhase2Result');
+}
+
+// ── Phase 3 ──
+function startPhase3() {
+  state.currentPhase = 3;
+  const p = proof();
+  setTop(p.title, '3/3', 100);
+  document.getElementById('phase3Prompt').innerHTML = '<b>문제:</b> ' + p.p3_prompt;
+  document.getElementById('proofText').value = '';
+  document.getElementById('phase3FigureHint').style.display = 'none';
+  setFooter(`<button class="btn btn-primary" onclick="submitPhase3()">제출 (교사 검토)</button>`);
+  showScreen('screenPhase3');
+}
+function showHint() {
+  const p = proof();
+  const el = document.getElementById('phase3FigureHint');
+  el.style.display = 'block';
+  el.innerHTML = `<div class="figure-box">${(p.figure && FIGURES[p.figure]) || '(도형 없음)'}</div>`;
+  toast('도형 힌트 사용');
+}
+function submitPhase3() {
+  const text = document.getElementById('proofText').value.trim();
+  if (text.length < 10) { toast('풀이를 조금 더 자세히 써주세요'); return; }
+  state.phase3Text = text;
+  document.getElementById('submittedText').textContent = text;
+  setTop(proof().title, '⏳ 검토', 100);
+  setFooter('');
+  showScreen('screenReview');
+  // 목업: 3초 후 자동 승인
+  setTimeout(approveProof, 3000);
+}
+
+// ── 승인 + SRS ──
+function approveProof() {
+  const p = proof();
+  const before = p.box;
+  const after = Math.min(5, before + 1);
+  p.box = after;
+  p.done = true;
+
+  document.getElementById('boxBefore').textContent = before;
+  document.getElementById('boxAfter').textContent = after;
+  const intervals = [1, 3, 7, 14, 30];
+  document.getElementById('nextReview').textContent = intervals[after-1] + '일';
+
+  const boxes = document.getElementById('srsBoxes');
+  boxes.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement('div');
+    b.className = 'b';
+    b.textContent = i;
+    if (i < after) b.classList.add('reached');
+    if (i === after) b.classList.add('cur');
+    boxes.appendChild(b);
+  }
+
+  setTop(proof().title, '완료', 100);
+  setFooter(`<button class="btn btn-primary" onclick="goHome()">홈으로 돌아가기</button>`);
+  showScreen('screenApproved');
+}
+
+// 초기 로드
+goHome();
+</script>
+</body>
+</html>
